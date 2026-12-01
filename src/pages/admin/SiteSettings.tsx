@@ -5,10 +5,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { uploadSiteBanner, getSiteBanner } from '@/services/siteSettingService';
-import { Image as ImageIcon, Upload, Loader2, X, ImagePlus, Layout } from 'lucide-react';
+import { Image as ImageIcon, Upload, Loader2, X, ImagePlus, Layout, ShieldCheck } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import AdminGalleryManager from '@/components/admin/AdminGalleryManager';
+import RegistrationOtpSetting from '@/components/admin/RegistrationOtpSetting';
 
 const SiteSettings = () => {
   const [file, setFile] = useState<File | null>(null);
@@ -77,7 +78,7 @@ const SiteSettings = () => {
       </div>
 
       <Tabs defaultValue="banner" className="space-y-6">
-        <TabsList className="bg-muted/50 border border-border p-1 w-full sm:w-auto h-auto grid grid-cols-2 sm:flex sm:flex-row gap-1">
+        <TabsList className="bg-muted/50 border border-border p-1 w-full sm:w-auto h-auto grid grid-cols-3 sm:flex sm:flex-row gap-1">
           <TabsTrigger value="banner" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground py-2.5">
             <ImageIcon className="h-4 w-4 mr-2" />
             Home Banner
@@ -85,6 +86,10 @@ const SiteSettings = () => {
           <TabsTrigger value="gallery" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground py-2.5">
             <Layout className="h-4 w-4 mr-2" />
             Image Gallery
+          </TabsTrigger>
+          <TabsTrigger value="security" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground py-2.5">
+            <ShieldCheck className="h-4 w-4 mr-2" />
+            Security
           </TabsTrigger>
         </TabsList>
 
@@ -195,6 +200,10 @@ const SiteSettings = () => {
 
         <TabsContent value="gallery" className="m-0">
           <AdminGalleryManager />
+        </TabsContent>
+
+        <TabsContent value="security" className="m-0">
+          <RegistrationOtpSetting />
         </TabsContent>
       </Tabs>
     </div>

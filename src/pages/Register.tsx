@@ -12,11 +12,13 @@ import { toast } from 'sonner';
 import MemberIdModal from '@/components/MemberIdModal';
 import api from '@/lib/api';
 import { sendOtp, verifyOtp } from '@/services/otpService';
+import { getPublicAuthConfig } from '@/services/authConfigService';
 
-// Phone OTP verification. Mirrors the backend OTP_VERIFICATION_REQUIRED flag —
-// set VITE_OTP_VERIFICATION_REQUIRED=false to skip it (e.g. while the client is
-// testing, so no SMS is sent). Both flags default to on.
-const OTP_VERIFICATION_REQUIRED = import.meta.env.VITE_OTP_VERIFICATION_REQUIRED !== 'false';
+// Whether the OTP step is shown is decided by the admin at runtime (Site
+// Settings → Security) and fetched below. VITE_OTP_VERIFICATION_REQUIRED=false
+// stays as a build-time emergency override that forces it off.
+// The backend enforces the same rule, so this only controls the UI.
+const ENV_FORCES_OTP_OFF = import.meta.env.VITE_OTP_VERIFICATION_REQUIRED === 'false';
 
 const Register = () => {
   const { referralId } = useParams<{ referralId: string }>();
@@ -31,7 +33,9 @@ const Register = () => {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
-  // Phone OTP verification
+  // Phone OTP verification. Starts required so the step is never skipped
+  // while the setting is still loading.
+  const [otpRequired, setOtpRequired] = useState(!ENV_FORCES_OTP_OFF);
   const [otpSent, setOtpSent] = useState(false);
   const [otpInput, setOtpInput] = useState('');
   const [phoneVerified, setPhoneVerified] = useState(false);
@@ -46,6 +50,17 @@ const Register = () => {
   const isReferral = !!referralId;
   
   const { register, isLoading, error, clearError } = useAuthStore();
+
+  // Ask the server whether registration currently needs an OTP. On failure we
+  // keep requiring it — the backend would reject an unverified sign-up anyway.
+  useEffect(() => {
+    if (ENV_FORCES_OTP_OFF) return;
+    let cancelled = false;
+    getPublicAuthConfig()
+      .then((cfg) => { if (!cancelled) setOtpRequired(cfg.registrationOtpRequired !== false); })
+      .catch(() => { /* leave it required */ });
+    return () => { cancelled = true; };
+  }, []);
 
   // Show error toast when error changes
   useEffect(() => {
@@ -163,7 +178,7 @@ const Register = () => {
       toast.error('Please enter a valid phone number');
       return false;
     }
-    if (OTP_VERIFICATION_REQUIRED && (!phoneVerified || verifiedPhone !== formData.phone.trim())) {
+    if (otpRequired && (!phoneVerified || verifiedPhone !== formData.phone.trim())) {
       toast.error('Please verify your phone number via OTP');
       return false;
     }
@@ -349,9 +364,9 @@ const Register = () => {
                       onChange={handleChange}
                       required
                       className="bg-card border-input flex-1"
-                      disabled={isLoading || (OTP_VERIFICATION_REQUIRED && phoneVerified)}
+                      disabled={isLoading || (otpRequired && phoneVerified)}
                     />
-                    {OTP_VERIFICATION_REQUIRED && (phoneVerified ? (
+                    {otpRequired && (phoneVerified ? (
                       <span className="flex items-center gap-1 px-3 text-sm font-medium text-green-600 whitespace-nowrap">
                         <CheckCircle className="h-4 w-4" /> Verified
                       </span>
@@ -376,7 +391,7 @@ const Register = () => {
                     ))}
                   </div>
 
-                  {OTP_VERIFICATION_REQUIRED && otpSent && !phoneVerified && (
+                  {otpRequired && otpSent && !phoneVerified && (
                     <div className="flex gap-2 pt-1">
                       <Input
                         type="text"
@@ -463,7 +478,7 @@ const Register = () => {
                   </Label>
                 </div>
 
-                {(!OTP_VERIFICATION_REQUIRED || phoneVerified) ? (
+                {(!otpRequired || phoneVerified) ? (
                   <Button
                     type="submit"
                     className="w-full"
