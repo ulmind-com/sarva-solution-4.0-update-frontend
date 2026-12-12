@@ -1,5 +1,6 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import { authStorage } from '@/lib/impersonation';
 import api from '@/lib/api';
 
 export interface UserWallet {
@@ -308,6 +309,8 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: 'auth-storage',
+      // localStorage normally; sessionStorage in an admin "view as member" tab.
+      storage: createJSONStorage(() => authStorage()),
       partialize: (state) => ({
         user: state.user,
         token: state.token,

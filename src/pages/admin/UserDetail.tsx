@@ -63,6 +63,7 @@ import EditUserModal from '@/components/admin/EditUserModal';
 import RejectKYCModal from '@/components/admin/RejectKYCModal';
 import TreeBVSummaryCard from '@/components/genealogy/TreeBVSummaryCard';
 import { toast } from 'sonner';
+import { ViewAsMemberButton } from '@/components/admin/ViewAsMemberButton';
 
 interface UserDetailData {
   _id: string;
@@ -338,6 +339,7 @@ const UserDetail = () => {
               </div>
             </div>
             <div className="flex items-center gap-3 flex-wrap">
+              <ViewAsMemberButton memberId={user.memberId} />
               <Button
                 variant="outline"
                 size="sm"

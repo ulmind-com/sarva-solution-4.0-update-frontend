@@ -564,3 +564,17 @@ export const markFranchisePayoutPaid = async (id: string, transactionRef: string
   return response.data;
 };
 
+
+// ===== View as member (read-only impersonation) =====
+
+export interface ImpersonationGrant {
+  token: string;
+  expiresAt: string;
+  user: { memberId: string; fullName: string };
+  admin: { memberId: string; fullName: string };
+}
+
+export const startImpersonation = async (memberId: string): Promise<ImpersonationGrant> => {
+  const res = await api.post(`/api/v1/admin/users/${encodeURIComponent(memberId)}/impersonate`);
+  return res.data.data;
+};

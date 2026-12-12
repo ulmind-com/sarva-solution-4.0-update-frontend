@@ -37,6 +37,8 @@ import { cn } from '@/lib/utils';
 
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { PageTransition } from '@/components/PageTransition';
+import { ImpersonationBanner } from './ImpersonationBanner';
+import { isImpersonating, endImpersonation } from '@/lib/impersonation';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface DashboardLayoutProps {
@@ -128,6 +130,8 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   }, []);
 
   const handleLogout = () => {
+    // In an admin "view as member" tab, logging out just closes the view.
+    if (isImpersonating()) return endImpersonation();
     logout();
     navigate('/login');
   };
@@ -259,6 +263,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
+        <ImpersonationBanner />
         {/* Top Bar - Glassmorphism */}
         <header className="h-16 glass border-b border-border/50 flex items-center justify-between px-4 lg:px-6 sticky top-0 z-30">
           <Button

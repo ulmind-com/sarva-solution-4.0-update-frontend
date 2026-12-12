@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Search, Users, AlertCircle, Eye } from 'lucide-react';
+import { ViewAsMemberButton } from '@/components/admin/ViewAsMemberButton';
 import api from '@/lib/api';
 import { format } from 'date-fns';
 
@@ -206,6 +207,7 @@ const UserManagement = () => {
                         >
                           <Eye className="h-4 w-4" />
                         </Button>
+                        <ViewAsMemberButton memberId={user.memberId} compact />
                       </TableCell>
                     </TableRow>
                   ))
